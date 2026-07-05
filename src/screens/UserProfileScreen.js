@@ -1,14 +1,16 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useContext } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, ActivityIndicator, Alert, Modal } from 'react-native';
 import { MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { authService } from '../services/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
+import { NotificationContext } from '../context/NotificationContext';
 
 export default function UserProfileScreen({ navigation }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [showFullReport, setShowFullReport] = useState(false);
+    const { unreadCount } = useContext(NotificationContext);
 
     const loadUserData = async () => {
         setLoading(true);
@@ -88,7 +90,14 @@ export default function UserProfileScreen({ navigation }) {
             <View style={styles.header}>
                 <View style={styles.headerContent}>
                     <TouchableOpacity onPress={() => navigation.navigate('Notifications')}>
-                        <Ionicons name="notifications" size={24} color="#FFF" />
+                        <View>
+                            <Ionicons name="notifications" size={24} color="#FFF" />
+                            {unreadCount > 0 && (
+                                <View style={styles.badgeContainer}>
+                                    <Text style={styles.badgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
+                                </View>
+                            )}
+                        </View>
                     </TouchableOpacity>
                     <Text style={styles.headerTitle}>Profile</Text>
                     <TouchableOpacity onPress={() => navigation.navigate('EditDonorProfile', { user })}>
@@ -391,5 +400,23 @@ const styles = StyleSheet.create({
         width: '100%',
         height: 500,
         borderRadius: 10,
+    },
+    badgeContainer: {
+        position: 'absolute',
+        right: -6,
+        top: -6,
+        backgroundColor: '#FFF',
+        borderRadius: 10,
+        minWidth: 18,
+        height: 18,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#C62828',
+    },
+    badgeText: {
+        color: '#C62828',
+        fontSize: 10,
+        fontWeight: 'bold',
     }
 });

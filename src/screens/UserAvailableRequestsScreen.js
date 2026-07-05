@@ -1,9 +1,10 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useContext } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, Alert, RefreshControl } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { requestService, authService } from '../services/api';
 import { getDistance } from 'geolib';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { NotificationContext } from '../context/NotificationContext';
 
 export default function UserAvailableRequestsScreen({ navigation }) {
     const [requests, setRequests] = useState([]);
@@ -15,6 +16,7 @@ export default function UserAvailableRequestsScreen({ navigation }) {
     const [viewMode, setViewMode] = useState('available');
     const [selectedReport, setSelectedReport] = useState(null);
     const [showReportModal, setShowReportModal] = useState(false);
+    const { unreadCount } = useContext(NotificationContext);
 
     const maskCNIC = (cnic) => {
         if (!cnic) return 'N/A';
@@ -290,7 +292,14 @@ export default function UserAvailableRequestsScreen({ navigation }) {
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>Blood Requests</Text>
                 <TouchableOpacity onPress={() => navigation.navigate('Notifications')}>
-                    <Ionicons name="notifications" size={24} color="#C62828" />
+                    <View>
+                        <Ionicons name="notifications" size={24} color="#C62828" />
+                        {unreadCount > 0 && (
+                            <View style={styles.badgeContainer}>
+                                <Text style={styles.badgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
+                            </View>
+                        )}
+                    </View>
                 </TouchableOpacity>
             </View>
 
@@ -660,5 +669,23 @@ const styles = StyleSheet.create({
         color: '#FFF',
         fontWeight: 'bold',
         marginLeft: 8,
+    },
+    badgeContainer: {
+        position: 'absolute',
+        right: -6,
+        top: -6,
+        backgroundColor: '#C62828',
+        borderRadius: 10,
+        minWidth: 18,
+        height: 18,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#FFF',
+    },
+    badgeText: {
+        color: '#FFF',
+        fontSize: 10,
+        fontWeight: 'bold',
     }
 });

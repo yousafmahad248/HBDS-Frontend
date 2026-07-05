@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Platform, KeyboardAvoidingView, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -9,6 +9,7 @@ import { authService } from '../services/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert } from 'react-native';
 import { validateAuthFields } from '../utils/validation';
+import { NotificationContext } from '../context/NotificationContext';
 
 export default function HospitalRegistrationScreen({ navigation }) {
     const [hospitalName, setHospitalName] = useState('');
@@ -22,6 +23,7 @@ export default function HospitalRegistrationScreen({ navigation }) {
     const [latitude, setLatitude] = useState(null);
     const [longitude, setLongitude] = useState(null);
     const [loadingLocation, setLoadingLocation] = useState(false);
+    const { initializeNotifications } = useContext(NotificationContext);
 
     const pickImage = async () => {
         let result = await ImagePicker.launchImageLibraryAsync({
@@ -119,13 +121,20 @@ export default function HospitalRegistrationScreen({ navigation }) {
             console.log('Hospital Registered:', data);
             await AsyncStorage.setItem('token', data.token);
             await AsyncStorage.setItem('userRole', 'hospital');
+            if (data.user) {
+                await AsyncStorage.setItem('user', JSON.stringify(data.user));
+            }
+
+            if (initializeNotifications) {
+                await initializeNotifications();
+            }
 
             Alert.alert('Success', 'Hospital account created!', [
                 { text: 'OK', onPress: () => navigation.replace('HospitalProfile') }
             ]);
         } catch (error) {
             console.error('Registration Error:', error);
-            Alert.alert('Registration Failed', error.msg || 'Something went wrong');
+            Alert.alert('Registration Failed', error.msg || error.message || 'Something went wrong');
         }
     };
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Platform, KeyboardAvoidingView, Image, Modal, FlatList } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -9,6 +9,7 @@ import { authService } from '../services/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert } from 'react-native';
 import { validateAuthFields } from '../utils/validation';
+import { NotificationContext } from '../context/NotificationContext';
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
@@ -29,6 +30,7 @@ export default function DonorRegistrationScreen({ navigation }) {
     const [latitude, setLatitude] = useState(null);
     const [longitude, setLongitude] = useState(null);
     const [loadingLocation, setLoadingLocation] = useState(false);
+    const { initializeNotifications } = useContext(NotificationContext);
 
     const pickImage = async () => {
         let result = await ImagePicker.launchImageLibraryAsync({
@@ -159,13 +161,20 @@ export default function DonorRegistrationScreen({ navigation }) {
             console.log('Donor Registered:', data);
             await AsyncStorage.setItem('token', data.token);
             await AsyncStorage.setItem('userRole', 'donor');
+            if (data.user) {
+                await AsyncStorage.setItem('user', JSON.stringify(data.user));
+            }
+
+            if (initializeNotifications) {
+                await initializeNotifications();
+            }
 
             Alert.alert('Success', 'Account created successfully!', [
                 { text: 'OK', onPress: () => navigation.replace('UserProfile') }
             ]);
         } catch (error) {
             console.error('Registration Error:', error);
-            Alert.alert('Registration Failed', error.msg || 'Something went wrong');
+            Alert.alert('Registration Failed', error.msg || error.message || 'Something went wrong');
         }
     };
 

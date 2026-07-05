@@ -24,7 +24,8 @@ export default function ForgotPasswordScreen({ navigation, route }) {
             Alert.alert('OTP Sent', response.msg || 'Please check your email for the OTP.');
             setStep(2);
         } catch (error) {
-            Alert.alert('Error', error.msg || 'Failed to send OTP.');
+            const errorMessage = error.error ? `${error.msg}\nDetails: ${error.error}` : error.msg || 'Failed to send OTP.';
+            Alert.alert('Error', errorMessage);
         } finally {
             setLoading(false);
         }

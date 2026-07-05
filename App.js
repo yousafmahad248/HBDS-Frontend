@@ -20,8 +20,8 @@ import EditDonorProfileScreen from './src/screens/EditDonorProfileScreen';
 import EditHospitalProfileScreen from './src/screens/EditHospitalProfileScreen';
 import EditBloodRequestScreen from './src/screens/EditBloodRequestScreen';
 import NotificationScreen from './src/screens/NotificationScreen';
-import { socketService } from './src/services/socketService';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { NotificationProvider, NotificationContext } from './src/context/NotificationContext';
+import NotificationToast from './src/components/NotificationToast';
 import { Alert } from 'react-native';
 
 // Disable native screens as a fallback for the casting error
@@ -29,53 +29,45 @@ enableScreens(false);
 
 const Stack = createStackNavigator();
 
+const AppContent = () => {
+  const { toastNotification, hideToast } = React.useContext(NotificationContext);
+
+  return (
+    <NavigationContainer>
+      <NotificationToast notification={toastNotification} onHide={hideToast} />
+      <Stack.Navigator
+        initialRouteName="Welcome"
+        screenOptions={{
+          headerShown: false,
+          gestureEnabled: true
+        }}
+      >
+        <Stack.Screen name="Welcome" component={WelcomeScreen} />
+        <Stack.Screen name="RoleSelection" component={RoleSelectionScreen} />
+        <Stack.Screen name="Login" component={LoginScreen} />
+        <Stack.Screen name="DonorRegistration" component={DonorRegistrationScreen} />
+        <Stack.Screen name="HospitalRegistration" component={HospitalRegistrationScreen} />
+        <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+        <Stack.Screen name="UserProfile" component={UserProfileScreen} />
+        <Stack.Screen name="HospitalProfile" component={HospitalProfileScreen} />
+        <Stack.Screen name="HospitalRequestPost" component={HospitalRequestPostScreen} />
+        <Stack.Screen name="AvailableRequests" component={UserAvailableRequestsScreen} />
+        <Stack.Screen name="EditDonorProfile" component={EditDonorProfileScreen} />
+        <Stack.Screen name="EditHospitalProfile" component={EditHospitalProfileScreen} />
+        <Stack.Screen name="EditBloodRequest" component={EditBloodRequestScreen} />
+        <Stack.Screen name="Notifications" component={NotificationScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+};
+
 export default function App() {
-  React.useEffect(() => {
-    const setupGlobalSocket = async () => {
-      const userStr = await AsyncStorage.getItem('user');
-      if (userStr) {
-        const user = JSON.parse(userStr);
-        socketService.connect(user.id || user._id);
-        socketService.onNewNotification((newNotif) => {
-          Alert.alert(newNotif.title, newNotif.message);
-        });
-      }
-    };
-
-    setupGlobalSocket();
-
-    return () => {
-      // socketService.disconnect();
-    };
-  }, []);
-
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <NavigationContainer>
-          <Stack.Navigator
-            initialRouteName="Welcome"
-            screenOptions={{
-              headerShown: false,
-              gestureEnabled: true
-            }}
-          >
-            <Stack.Screen name="Welcome" component={WelcomeScreen} />
-            <Stack.Screen name="RoleSelection" component={RoleSelectionScreen} />
-            <Stack.Screen name="Login" component={LoginScreen} />
-            <Stack.Screen name="DonorRegistration" component={DonorRegistrationScreen} />
-            <Stack.Screen name="HospitalRegistration" component={HospitalRegistrationScreen} />
-            <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
-            <Stack.Screen name="UserProfile" component={UserProfileScreen} />
-            <Stack.Screen name="HospitalProfile" component={HospitalProfileScreen} />
-            <Stack.Screen name="HospitalRequestPost" component={HospitalRequestPostScreen} />
-            <Stack.Screen name="AvailableRequests" component={UserAvailableRequestsScreen} />
-            <Stack.Screen name="EditDonorProfile" component={EditDonorProfileScreen} />
-            <Stack.Screen name="EditHospitalProfile" component={EditHospitalProfileScreen} />
-            <Stack.Screen name="EditBloodRequest" component={EditBloodRequestScreen} />
-            <Stack.Screen name="Notifications" component={NotificationScreen} />
-          </Stack.Navigator>
-        </NavigationContainer>
+        <NotificationProvider>
+          <AppContent />
+        </NotificationProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

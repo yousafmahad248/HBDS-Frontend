@@ -56,7 +56,7 @@ const MOCK_REQUESTS = [
  * The BASE_URL is read from the .env file using EXPO_PUBLIC_API_URL.
  * This allows for easy IP address updates without changing the code directly.
  */
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://hbds-backend-uiun.onrender.com'; 
+const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://hbds-backend-uiun.onrender.com/api'; 
 
 
 export const authService = {
@@ -193,6 +193,21 @@ export const authService = {
             throw data;
         }
         return data; // { name, bloodReport }
+    },
+    savePushToken: async (token, authToken) => {
+        const response = await fetch(`${BASE_URL}/auth/push-token`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${authToken}`
+            },
+            body: JSON.stringify({ token })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            throw data;
+        }
+        return data;
     }
 };
 

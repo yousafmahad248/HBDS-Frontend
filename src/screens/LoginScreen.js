@@ -1,16 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, StatusBar, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { authService } from '../services/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { validateAuthFields } from '../utils/validation';
 import { CommonActions } from '@react-navigation/native';
+import { NotificationContext } from '../context/NotificationContext';
 
 export default function LoginScreen({ navigation, route }) {
     const { role } = route.params || { role: 'donor' }; // Default to donor if not specified
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+    const { initializeNotifications } = useContext(NotificationContext);
 
     const handleLogin = async () => {
         // Validate email format and password rules before submitting
@@ -27,8 +29,13 @@ export default function LoginScreen({ navigation, route }) {
             await AsyncStorage.setItem('token', data.token);
             await AsyncStorage.setItem('userRole', role);
 
-            await AsyncStorage.setItem('userRole', role);
+            if (data.user) {
+                await AsyncStorage.setItem('user', JSON.stringify(data.user));
+            }
  
+            if (initializeNotifications) {
+                await initializeNotifications();
+            }
             // Reset the navigation stack to prevent going back to login/selection
             const resetAction = CommonActions.reset({
                 index: 0,
@@ -37,7 +44,7 @@ export default function LoginScreen({ navigation, route }) {
             navigation.dispatch(resetAction);
         } catch (error) {
             console.error('Login Error:', error);
-            Alert.alert('Login Failed', error.msg || 'Invalid credentials');
+            Alert.alert('Login Failed', error.msg || error.message || 'Invalid credentials');
         }
     };
 

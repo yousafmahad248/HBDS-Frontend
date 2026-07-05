@@ -1,6 +1,6 @@
 import io from 'socket.io-client';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000/api';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://hbds-backend-uiun.onrender.com/api';
 const SOCKET_URL = API_URL.replace('/api', '');
 
 class SocketService {
